@@ -835,10 +835,10 @@ const CCMS = {
   Sierra: ["DCH Kia of Temecula", "Honda of Jonesboro", "Honda World of Conway", "Indigo Porsche Marin", "Jaguar Land Rover Rancho Mirage",
     "Joe Machen's Toyota", "Katy Honda", "Lombard Toyota", "Mark McLarty Toyota", "McLarty Nissan of Benton", "Ralph Hayes Toyota",
     "South Charlotte Hyundai", "Mercedes-Benz of Little Rock", "New Smyrna CDJR", "New Smyrna Chevrolet", "Mossy Toyota",
-    "Grainger Honda", "Porsche St. Louis"],
+        "Grainger Honda", "Porsche St. Louis", "Nissan of Jefferson City"],
   Heather: ["Acura of Little Rock", "Boulevard Cadillac", "Gray-Daniels Nissan Brandon", "Lamborghini Houston", "Land Rover VW Little Rock",
     "McDonough Hyundai", "Nyle Maxwell CDJR", "Toyota of Newport", "Toyota of Poway", "Village Ford", "Wapakoneta Ford", "Yokem Toyota",
-    "Lithia Toyota of Odessa", "Matt Blatt Mitsubishi", "Gary Yeoman's Frankfort Ford", "Nissan of Jefferson City",
+    "Lithia Toyota of Odessa", "Matt Blatt Mitsubishi", "Gary Yeoman's Frankfort Ford", 
     "Paragon Honda", "White Plains Honda", "Paragon Acura"],
 };
 const CCM_CLS = { Sierra: "ccm-a", Heather: "ccm-b" };
