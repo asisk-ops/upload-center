@@ -839,7 +839,7 @@ const CCMS = {
   Heather: ["Acura of Little Rock", "Boulevard Cadillac", "Gray-Daniels Nissan Brandon", "Lamborghini Houston", "Land Rover VW Little Rock",
     "McDonough Hyundai", "Nyle Maxwell CDJR", "Toyota of Newport", "Toyota of Poway", "Village Ford", "Wapakoneta Ford", "Yokem Toyota",
     "Lithia Toyota of Odessa", "Matt Blatt Mitsubishi","Lombard Toyota", "Gary Yeoman's Frankfort Ford", 
-    "Paragon Honda","Lithia toyota of Abilene" "White Plains Honda", "Paragon Acura"],
+    "Paragon Honda","Lithia toyota of Abilene", "White Plains Honda", "Paragon Acura"],
 };
 const CCM_CLS = { Sierra: "ccm-a", Heather: "ccm-b" };
 const CCM_SYN = { chevrolet: "chevy", volkswagen: "vw", saint: "st", mercedesbenz: "mercedes", benz: "", boulevard: "blvd", chrysler: "cdjr", cdjrf: "cdjr", jeep: "", dodge: "", ram: "", motors: "", auto: "", automotive: "", dealership: "", "the": "", of: "", and: "", "in": "", jlr: "jaguar land rover" };
