@@ -23,7 +23,7 @@
 
   function gauge(pct) {
     var r = 46, c = 2 * Math.PI * r, off = c * (1 - Math.max(0, Math.min(1, pct)));
-    return '<svg viewBox="0 0 112 112" aria-hidden="true"><defs><linearGradient id="xg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fb0ff"/><stop offset="1" stop-color="#5fe0c8"/></linearGradient></defs>' +
+    return '<svg viewBox="0 0 112 112" width="112" height="112" aria-hidden="true"><defs><linearGradient id="xg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fb0ff"/><stop offset="1" stop-color="#5fe0c8"/></linearGradient></defs>' +
       '<circle cx="56" cy="56" r="' + r + '" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="11"/>' +
       '<circle cx="56" cy="56" r="' + r + '" fill="none" stroke="url(#xg)" stroke-width="11" stroke-linecap="round" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '" transform="rotate(-90 56 56)"/>' +
       '<text x="56" y="62" text-anchor="middle" fill="#fff" font-family="Barlow,Arial" font-weight="800" font-size="22">' + Math.round(pct * 100) + '%</text></svg>';
@@ -106,18 +106,77 @@
   // session locally and reload.
   var so = $("signout");
   if (so) so.addEventListener("click", function () {
-    if (typeof sb === "undefined" || !sb) return; // demo mode
+    var C = window.APP_CONFIG || {};
+    if (!C.SUPABASE_URL || /YOUR-/.test(C.SUPABASE_URL + C.SUPABASE_ANON_KEY)) return; // demo mode
     setTimeout(function () {
       if ($("app").hidden) return; // signed out normally
-      Promise.resolve().then(function () { return sb.auth.signOut({ scope: "local" }); }).catch(function () {}).then(function () {
-        setTimeout(function () {
-          if ($("app").hidden) return;
-          try { Object.keys(localStorage).forEach(function (k) { if (/^sb-.*-auth-token/.test(k)) localStorage.removeItem(k); }); } catch (e) {}
-          location.reload();
-        }, 800);
-      });
+      try {
+        Object.keys(localStorage).forEach(function (k) { if (/^sb-.*-auth-token/.test(k)) localStorage.removeItem(k); });
+        Object.keys(sessionStorage).forEach(function (k) { if (/^sb-.*-auth-token/.test(k)) sessionStorage.removeItem(k); });
+      } catch (e) {}
+      location.reload();
     }, 1500);
   });
+
+  // Priorities: plain-English status that counts every open item, including
+  // the ones pulled in from Uploads & HubSpot.
+  function prioStatus() {
+    var c = $("prio-cheer"), up = $("prio-upd"); if (!c) return;
+    var openU = document.querySelectorAll("#prio-urgent .gitem:not(.done)").length;
+    var openL = document.querySelectorAll("#prio-later .gitem:not(.done)").length;
+    var done = document.querySelectorAll("#p-prio .gitem.done").length;
+    var linked = document.querySelectorAll("#prio-urgent .glinked").length;
+    var html = '<span class="xp' + (openU ? ' red' : '') + '"><b>' + openU + '</b> urgent open</span>' +
+      '<span class="xp"><b>' + openL + '</b> not urgent open</span>' +
+      '<span class="xp green"><b>' + done + '</b> completed</span>' +
+      (linked ? '<span class="xp"><b>' + linked + '</b> flagged from Uploads &amp; HubSpot</span>' : '');
+    if (c.innerHTML !== html) c.innerHTML = html;
+    if (up && /^Nothing here yet/.test(up.textContent) && openU + openL) up.textContent = "No manual priorities added yet";
+  }
+  watch("p-prio", prioStatus);
+
+  // Today page: group "[Wed] Task title: sub-item" rows into one checklist card
+  var DAYN = { sun: "Sunday", mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday" };
+  var TAGRX = /^\s*\[([^\]]+)\]\s*(.+?):\s*(.+?)\s*$/;
+  function groupCount(g) {
+    var subs = g.querySelectorAll(".xg-sub > li"), done = 0;
+    subs.forEach(function (li) { var c = li.querySelector(".check"); if (c && c.getAttribute("aria-pressed") === "true") done++; });
+    g.querySelector(".xg-count").textContent = done + "/" + subs.length;
+    g.classList.toggle("complete", subs.length > 0 && done === subs.length);
+  }
+  function groupToday() {
+    var list = $("it-list"); if (!list) return;
+    var groups = {}, order = [];
+    Array.prototype.slice.call(list.children).forEach(function (li) {
+      if (li.classList.contains("xgroup") || li.dataset.xg) return;
+      var t = li.querySelector(".ittext"); if (!t || !t.firstChild || t.firstChild.nodeType !== 3) return;
+      var m = TAGRX.exec(t.firstChild.nodeValue); if (!m) return;
+      var key = m[2].trim().toLowerCase();
+      if (!groups[key]) { groups[key] = { title: m[2].trim(), days: m[1], items: [] }; order.push(key); }
+      groups[key].items.push([li, t, m[3]]);
+    });
+    order.forEach(function (key) {
+      var g = groups[key];
+      var days = g.days.toLowerCase().split(/[\s,]+/).filter(Boolean).map(function (d) { return DAYN[d.slice(0, 3)] || d; });
+      var box = document.createElement("li"); box.className = "xgroup";
+      box.innerHTML = '<div class="xg-head"><span class="xg-ring" aria-hidden="true"></span><div class="xg-main"><div class="xg-title"></div>' +
+        '<div class="xg-meta"><span class="xg-when"></span><span class="xg-due"></span></div></div><span class="xg-count"></span></div><ul class="xg-sub"></ul>';
+      box.querySelector(".xg-title").textContent = g.title;
+      box.querySelector(".xg-when").textContent = "Weekly · " + days.join(", ");
+      box.querySelector(".xg-due").textContent = "Due " + days.join(", ");
+      list.insertBefore(box, g.items[0][0]);
+      g.items.sort(function (x, y) { return x[2].localeCompare(y[2]); });
+      var ul = box.querySelector(".xg-sub");
+      g.items.forEach(function (it) {
+        it[0].dataset.xg = "1";
+        it[1].firstChild.nodeValue = it[2];
+        ul.appendChild(it[0]);
+        var c = it[0].querySelector(".check"); if (c) c.addEventListener("click", function () { setTimeout(function () { groupCount(box); }, 60); });
+      });
+      groupCount(box);
+    });
+  }
+  watch("it-list", groupToday);
 
   watch("kpis", hideRows);
   watch("dr-stats", hideRows);
