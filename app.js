@@ -548,8 +548,9 @@ async function ensureRoutine() {   // managers only: give a new person the start
   ensureRoutine.busy = false; renderToday();
 }
 function todayItems(day) {
-  const routine = S.itin.filter(x => x.day === ROUTINE_DAY && mine(x) && x.item_key.includes(":r:") && !x.item_key.endsWith(":done")).map(x => ({ key: x.item_key, row: x, kind: "routine", ...unpack(x.label) }));
-  const extra = S.itin.filter(x => x.day === day && mine(x) && x.item_key.includes(":x:") && !x.item_key.endsWith(":done")).map(x => ({ key: x.item_key, row: x, kind: "extra", ...unpack(x.label) }));
+  const dow = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"][new Date(day + "T12:00:00").getDay()];
+  const onDay = x => { if (S.itEdit) return true; const m = /^\s*\[([a-z ,]+)\]/i.exec(unpack(x.label).text); return !m || m[1].toLowerCase().split(/[\s,]+/).some(d => d && d.slice(0, 3) === dow); };
+  const routine = S.itin.filter(x => x.day === ROUTINE_DAY && mine(x) && x.item_key.includes(":r:") && !x.item_key.endsWith(":done") && onDay(x)).map(x => ({ key: x.item_key, row: x, kind: "routine", ...unpack(x.label) }));  const extra = S.itin.filter(x => x.day === day && mine(x) && x.item_key.includes(":x:") && !x.item_key.endsWith(":done")).map(x => ({ key: x.item_key, row: x, kind: "extra", ...unpack(x.label) }));
   const doneMap = new Map(S.itin.filter(x => x.day === day && mine(x) && x.done && x.item_key.endsWith(":done")).map(x => [x.item_key.slice(0, -5), x]));
   return [...routine, ...extra].map(i => ({ ...i, done: doneMap.has(i.key), doneAt: (doneMap.get(i.key) || {}).done_at }))
     .sort((a, b) => (a.time || "99") < (b.time || "99") ? -1 : (a.time || "99") > (b.time || "99") ? 1 : 0);
