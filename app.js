@@ -835,12 +835,11 @@ const nName = s => String(s || "").toLowerCase().replace(/&/g, "and").replace(/[
 const CCMS = {
   Sierra: ["DCH Kia of Temecula", "Honda of Jonesboro", "Honda World of Conway", "Indigo Porsche Marin", "Jaguar Land Rover Rancho Mirage",
     "Joe Machen's Toyota", "Katy Honda", "Mark McLarty Toyota", "McLarty Nissan of Benton", "Ralph Hayes Toyota",
-    "South Charlotte Hyundai", "Mercedes-Benz of Little Rock", "New Smyrna CDJR", "New Smyrna Chevrolet", "Mossy Toyota",
-        "Grainger Honda", "Porsche St. Louis", "Nissan of Jefferson City"],
+    "South Charlotte Hyundai", "New Smyrna CDJR", "New Smyrna Chevrolet", "Mossy Toyota", "Village Ford",
+    "Nissan of Jefferson City", "Porsche St. Louis", "White Plains Honda"],
   Heather: ["Acura of Little Rock", "Boulevard Cadillac", "Gray-Daniels Nissan Brandon", "Lamborghini Houston", "Land Rover VW Little Rock",
-    "McDonough Hyundai", "Nyle Maxwell CDJR", "Toyota of Newport", "Toyota of Poway", "Village Ford", "Wapakoneta Ford", "Yokem Toyota",
-    "Lithia Toyota of Odessa", "Matt Blatt Mitsubishi","Lombard Toyota", "Gary Yeoman's Frankfort Ford", 
-    "Paragon Honda","Lithia toyota of Abilene", "White Plains Honda", "Paragon Acura"],
+    "Lombard Toyota", "McDonough Hyundai", "Toyota of Newport", "Toyota of Poway", "Yokem Toyota",
+    "Lithia Toyota of Odessa", "Matt Blatt Mitsubishi", "Lithia Toyota of Abilene", "Paragon Honda", "Paragon Acura"],
 };
 const CCM_CLS = { Sierra: "ccm-a", Heather: "ccm-b" };
 const CCM_SYN = { chevrolet: "chevy", volkswagen: "vw", saint: "st", mercedesbenz: "mercedes", benz: "", boulevard: "blvd", chrysler: "cdjr", cdjrf: "cdjr", jeep: "", dodge: "", ram: "", motors: "", auto: "", automotive: "", dealership: "", "the": "", of: "", and: "", "in": "", jlr: "jaguar land rover" };
