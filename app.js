@@ -63,8 +63,7 @@ const api = LIVE ? {
     if (u.error) throw u.error;
     S.uploads = u.data; S.profiles = Object.fromEntries((p.data || []).map(x => [x.id, x])); S.sync = (s.data || [])[0] || null;
     const tk = await sb.from("du_tasks").select("*").order("due_at");  // table may not exist yet
-    S.tasks = tk.error ? [] : tk.data;
-    const pr = await sb.from("du_priorities").select("*").order("pos");  // sidebar priority list
+    S.tasks = (tk.error ? [] : tk.data).concat(dailyPulls());    const pr = await sb.from("du_priorities").select("*").order("pos");  // sidebar priority list
     S.prio = pr.error ? [] : pr.data; S.prioReady = !pr.error;
     const td = await sb.from("du_task_checks").select("*");  // check marks made on the dashboard
     S.taskDone = Object.fromEntries((td.error ? [] : td.data).map(x => [x.task_id, x])); S.taskChecksReady = !td.error;
