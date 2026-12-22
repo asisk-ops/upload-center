@@ -767,8 +767,22 @@ const PULL_PLAN = {
   4: { missed: [-1], conf: [1] },            // Thursday
   5: { missed: [-1], conf: [1, 3] },         // Friday
 };
-// Dealers to leave off the Daily pulls page (any HubSpot task whose dealer contains all these words)
-const HIDE_PULLS = ["Ralph Hayes"];
+// Dealers t leave off the Daily pulls page (any HubSpot task whose dealer contains all these words)
+// Dealers pulled every workday without a HubSpot task. Each gets a Missed and an Appt Conf card.
+const DAILY_PULLS = ["Gray-Daniels Nissan Brandon"];
+const DAILY_PULLS_START = "2026-12-22";   // first day these cards show up
+function dailyPulls() {
+  const out = [], end = addDays(today(), 14);
+  for (let d = DAILY_PULLS_START; d <= end; d = addDays(d, 1)) {
+    if (!PULL_PLAN[new Date(d + "T12:00:00").getDay()]) continue;   // weekdays only
+    DAILY_PULLS.forEach(dealer => ["Missed", "Appt Conf"].forEach(kind => {
+      const slug = dealer.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      out.push({ id: `pull:${slug}:${kind === "Missed" ? "missed" : "conf"}:${d}`, dealer, kind, subject: `Pull List – ${kind} – ${dealer}`, due_at: new Date(d + "T09:00:00").toISOString(), status: "NOT_STARTED" });
+    }));
+  }
+  return out;
+}
+   const HIDE_PULLS = ["Ralph Hayes"];
 const hiddenPull = t => { const have = new Set(ccmTokens(t.dealer + " " + (t.subject || ""))); return HIDE_PULLS.some(h => ccmTokens(h).every(w => have.has(w))); };
 const longDay = d => new Date(d + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
 const joinDays = ds => ds.map(longDay).join(" and ");
